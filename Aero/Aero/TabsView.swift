@@ -33,7 +33,7 @@ struct TabsView: View {
                     Button {
                         curTab = tab.id
                     } label: {
-                        Text(tab.url)
+                        Text(tab.url.cleannedUrl)
                             .lineLimit(1)
                             .truncationMode(.tail)
                             .frame(maxWidth: 160, alignment: .leading)

@@ -33,7 +33,7 @@ struct ContentView: View {
                 .ignoresSafeArea()
 
             HStack(spacing: 10) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 2) {
                         HStack {
                             Image(systemName: "magnifyingglass")
                                 .foregroundStyle(.secondary)
@@ -74,6 +74,8 @@ struct ContentView: View {
                             Image(systemName: "arrow.backward")
                         })
                         .buttonStyle(.plain)
+                        .padding(8)
+                        .glassEffect(.regular, in: Circle())
                         
                         Button(action: {
                             if let index = currentIndex {
@@ -83,6 +85,8 @@ struct ContentView: View {
                             Image(systemName: "arrow.forward")
                         })
                         .buttonStyle(.plain)
+                        .padding(8)
+                        .glassEffect(.regular, in: Circle())
                         
                         Button(action: {
                             if let index = currentIndex {
@@ -92,6 +96,8 @@ struct ContentView: View {
                             Image(systemName: "arrow.clockwise")
                         })
                         .buttonStyle(.plain)
+                        .padding(8)
+                        .glassEffect(.regular, in: Circle())
                         
                     }
                     .font(.custom("btn", size: 15))
@@ -105,7 +111,7 @@ struct ContentView: View {
                         )
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.trailing, 5)
                 .padding(.bottom, 5)
             

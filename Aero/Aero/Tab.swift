@@ -22,3 +22,12 @@ struct Tab: Identifiable {
     }
 }
 
+extension String {
+    var cleannedUrl: String {
+        self.trimmingPrefix("https://")
+            .trimmingPrefix("http://")
+            .trimmingPrefix("www.")
+            .description
+    }
+}
+
