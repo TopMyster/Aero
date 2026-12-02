@@ -15,20 +15,57 @@ struct ContentView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .center) {
-            HStack(spacing: 0) {
+        VStack(spacing: 0) {
+            ZStack {
+                ForEach(tabs) { tab in
+                    HStack(spacing: 3) {
+                        tab.webView
+                            .transition(.blurReplace)
+                            .opacity(curTab == tab.id ? 1 : 0)
+                            .clipShape(.rect(cornerRadius: 10))
+                    }
+                }
+            }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.white.opacity(1/4))
+                .clipShape(.rect(cornerRadius: 10))
+                .padding(5)
+                .ignoresSafeArea()
 
-                VStack(alignment: .center) {
+            HStack(spacing: 10) {
                     HStack(spacing: 12) {
-                        Button(action: {
-                            withAnimation {
-                                showAI.toggle()
-                            }
-                        }, label: {
-                            Image(systemName: "sparkle")
-                        })
-                        .buttonStyle(.plain)
-                        
+                        HStack {
+                            Image(systemName: "magnifyingglass")
+                                .foregroundStyle(.secondary)
+
+                            TextField("Search", text: $newUrl)
+                                .onSubmit {
+
+                                    var formatted: String
+
+                                    if newUrl.hasPrefix("http://") || newUrl.hasPrefix("https://") {
+                                        formatted = newUrl
+                                    } else if newUrl.contains(".") {
+                                        formatted = "https://" + newUrl
+                                    } else {
+                                        let query = newUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+                                        formatted = "https://www.google.com/search?q=\(query)"
+                                    }
+
+                                    if let index = tabs.firstIndex(where: { $0.id == curTab }) {
+                                        newUrl = formatted
+                                        withAnimation {
+                                            tabs[index].url = formatted
+                                        }
+                                        tabs[index].container.webView?.load(URLRequest(url: URL(string: formatted)!))
+                                    }
+                                }
+                        }
+                        .textFieldStyle(.plain)
+                        .frame(width: 165, height: 30)
+                        .padding(.horizontal, 5)
+                        .glassEffect(.regular, in: Capsule())
+
                         Button(action: {
                             if let index = currentIndex {
                                 tabs[index].container.webView?.goBack()
@@ -57,82 +94,22 @@ struct ContentView: View {
                         .buttonStyle(.plain)
                         
                     }
-                    .padding(.leading, 65)
                     .font(.custom("btn", size: 15))
-                    .padding(.top, 12)
-                    .padding(.bottom, 3)
+                    .padding(.leading, 10)
                     
-                    
-                    HStack {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(.secondary)
-
-                        TextField("Search", text: $newUrl)
-                            .onSubmit {
-
-                                var formatted: String
-
-                                if newUrl.hasPrefix("http://") || newUrl.hasPrefix("https://") {
-                                    formatted = newUrl
-                                } else if newUrl.contains(".") {
-                                    formatted = "https://" + newUrl
-                                } else {
-                                    let query = newUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-                                    formatted = "https://www.google.com/search?q=\(query)"
-                                }
-
-                                if let index = tabs.firstIndex(where: { $0.id == curTab }) {
-                                    withAnimation {
-                                        tabs[index].url = formatted
-                                    }
-                                    newUrl = formatted
-                                }
-                            }
-                    }
-                    .textFieldStyle(.plain)
-                    .frame(width: 165, height: 30)
-                    .padding(EdgeInsets(top: 2, leading: 10, bottom: 2, trailing: 6))
-                    .background(.white.opacity(0.08))
-                    .clipShape(.rect(cornerRadius: 10))
-                    .padding(5)
-
-                    ScrollView {
+                ScrollView(.horizontal, showsIndicators: false) {
                         TabsView(
                             tabs: $tabs,
                             curTab: $curTab,
                             showingCommandBar: $showingCommandBar
                         )
                     }
-
-                    Spacer()
                 }
-                .frame(width: 200)
-                .ignoresSafeArea()
-                .frame(maxHeight: .infinity, alignment: .topLeading)
-                ZStack {
-                    ForEach(tabs) { tab in
-                        HStack(spacing: 3) {
-                            tab.webView
-                                .transition(.blurReplace)
-                                .opacity(curTab == tab.id ? 1 : 0)
-                                .clipShape(.rect(cornerRadius: 10))
-                            if showAI {
-                                WebView(url: URL(string: "https://chatgpt.com")!)
-                                    .frame(width: 350)
-                                    .clipShape(.rect(cornerRadius: 10))
-                                
-                            }
-                        }
-                    }
-                }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.white.opacity(1/4))
-                    .clipShape(.rect(cornerRadius: 10))
-                    .padding(.vertical, 5)
-                    .padding(.trailing, 5)
-                    .ignoresSafeArea()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.trailing, 5)
+                .padding(.bottom, 5)
+            
             }
-        }
         .onAppear {
             if let first = tabs.first {
                 withAnimation {
@@ -195,7 +172,7 @@ struct ContentView: View {
         }
         .background {
             Button("") {
-                withAnimation {
+                withAnimation(.spring(.bouncy)) {
                     showingCommandBar.toggle()
                 }
             }

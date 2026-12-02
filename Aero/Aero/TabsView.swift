@@ -14,19 +14,18 @@ struct TabsView: View {
     @State private var hoveredTabId: UUID?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 4) {
 
             Button {
                 showingCommandBar = true
             } label: {
                 Label("New Tab", systemImage: "plus")
-                    .padding(.vertical, 6)
                     .padding(.horizontal, 10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .opacity(0.6)
+                    .opacity(0.4)
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 10)
 
             ForEach(tabs, id: \.id) { tab in
                 HStack(spacing: 0) {
@@ -38,8 +37,7 @@ struct TabsView: View {
                             .lineLimit(1)
                             .truncationMode(.tail)
                             .frame(maxWidth: 160, alignment: .leading)
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 12)
+                            .padding(7)
                     }
                     .buttonStyle(.plain)
 
@@ -61,12 +59,11 @@ struct TabsView: View {
                 .padding(.horizontal, 8)
                 .background(
                     curTab == tab.id
-                    ? RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.white.opacity(0.25))
-                        .padding(.horizontal, 6)
+                    ? RoundedRectangle(cornerRadius: 15)
+                        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+
                     : nil
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 6))
                 .onHover { isHovering in
                     if isHovering {
                         hoveredTabId = tab.id
@@ -76,7 +73,7 @@ struct TabsView: View {
                 }
             }
         }
-        .padding(.top, 4)
+        .padding(.top, 0)
     }
 
     private func closeTab(_ id: UUID) {
